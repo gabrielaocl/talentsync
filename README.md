@@ -16,6 +16,8 @@ TalentSync is a production-style enterprise SaaS starter for recruiting integrat
 - Prisma schema with `Organization`, `User`, and `Candidate` models.
 - Singleton Prisma client initialization for safe server usage.
 - `DATABASE_URL` environment variable support.
+- Mock SSO-style sign-in flow with Admin, Recruiter, and Viewer roles.
+- Role-aware dashboard with candidate and user management previews.
 - Scripts for developer workflows and schema generation.
 
 ## Local Setup
@@ -46,7 +48,13 @@ npm run prisma:generate
 npm run prisma:push
 ```
 
-6. Start the development server:
+6. Seed demo data:
+
+```bash
+npm run prisma:seed
+```
+
+7. Start the development server:
 
 ```bash
 npm run dev
@@ -60,8 +68,9 @@ Open [http://localhost:3000](http://localhost:3000).
 - `src/components/marketing/` – Reusable landing page components.
 - `src/lib/prisma.ts` – Prisma client singleton for server-side use.
 - `prisma/schema.prisma` – PostgreSQL data model definitions.
+- `prisma/seed.js` – Demo seed data for local development.
 - `.env.example` – Local development environment variables.
 
 ## Next Steps
 
-For Phase 2, we will add authentication and role-based access control, including an enterprise-style user management dashboard and mock SSO support.
+TalentSync now includes Phase 2 functionality: a mock sign-in flow, role-aware dashboard, and session-based access control. The next phase is to add real enterprise authentication, API-powered candidate sync, and deeper integration workflows.

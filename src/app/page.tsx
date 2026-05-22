@@ -3,22 +3,22 @@ import { HeroSection } from "@/components/marketing/HeroSection";
 
 const features = [
   {
-    title: "Modular SaaS architecture",
+    title: "Secure credential-based auth",
     description:
-      "A clean folder structure that separates integration logic, auth, data, and UI so the platform scales cleanly across teams.",
-    accent: "Architecture",
+      "Real user sign-in backed by Prisma and password hashing, with role-aware access for admins, recruiters, and viewers.",
+    accent: "Auth",
   },
   {
-    title: "PostgreSQL + Prisma foundation",
+    title: "Candidate workflow management",
     description:
-      "A real relational schema and Prisma client setup that prepares TalentSync for enterprise data, identity, and candidate sync workflows.",
-    accent: "Database",
+      "Create, track, and update candidate pipeline stages with a workflow-driven recruiter experience.",
+    accent: "Workflow",
   },
   {
-    title: "Enterprise-ready landing page",
+    title: "Admin team controls",
     description:
-      "Designed for a recruiting implementation platform with polished messaging, feature clarity, and a developer-friendly onboarding experience.",
-    accent: "UI",
+      "Manage users, roles, and organization settings from a dedicated Enterprise dashboard.",
+    accent: "Admin",
   },
 ];
 
@@ -35,12 +35,40 @@ export default function Home() {
               Build a realistic enterprise recruiting integration platform.
             </h1>
           </div>
-          <div className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm">
-            Phase 1: SaaS Foundation
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a
+              href="/sign-in"
+              className="inline-flex items-center justify-center rounded-full bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+            >
+              Sign in to dashboard
+            </a>
+            <div className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 shadow-sm">
+              Phase 2: Auth + Dashboard
+            </div>
           </div>
         </header>
 
         <HeroSection />
+        <section id="foundation" className="mt-16 rounded-[2rem] border border-slate-200/90 bg-white p-8 shadow-sm">
+          <h2 className="text-2xl font-semibold text-slate-950">Phase 2 expansion</h2>
+          <p className="mt-4 leading-8 text-slate-600">
+            TalentSync now includes a mock enterprise sign-in flow, role-aware dashboard experience, and simple session-based access control to demonstrate an authenticated SaaS workflow.
+          </p>
+          <div className="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="rounded-3xl border border-slate-200/90 bg-slate-50 p-6">
+              <h3 className="text-lg font-semibold text-slate-950">Mock SSO sign-in</h3>
+              <p className="mt-3 text-sm text-slate-600">Choose an Admin, Recruiter, or Viewer profile to explore permissions locally.</p>
+            </div>
+            <div className="rounded-3xl border border-slate-200/90 bg-slate-50 p-6">
+              <h3 className="text-lg font-semibold text-slate-950">Role-based dashboard</h3>
+              <p className="mt-3 text-sm text-slate-600">View candidate pipeline data and team access tailored to your role.</p>
+            </div>
+            <div className="rounded-3xl border border-slate-200/90 bg-slate-50 p-6">
+              <h3 className="text-lg font-semibold text-slate-950">Enterprise-ready flow</h3>
+              <p className="mt-3 text-sm text-slate-600">Built around safe server session handling and a polished enterprise landing experience.</p>
+            </div>
+          </div>
+        </section>
 
         <section className="mt-16 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
           <div className="rounded-[2rem] border border-slate-200/90 bg-white p-8 shadow-sm">

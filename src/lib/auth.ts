@@ -1,5 +1,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { createHmac, timingSafeEqual } from "crypto";
+import { prisma } from "@/lib/prisma";
+import { verifyPassword } from "@/lib/password";
 
 export type UserRole = "ADMIN" | "RECRUITER" | "VIEWER";
 
@@ -10,18 +13,33 @@ export interface UserSession {
   role: UserRole;
   organization: string;
   organizationSlug: string;
+  organizationId: string;
 }
 
 const sessionCookieName = "talentsync_session";
+const sessionSecret = process.env.SESSION_SECRET ?? "dev-session-secret";
+
+function signPayload(payload: string) {
+  return createHmac("sha256", sessionSecret).update(payload).digest("hex");
+}
 
 function serializeSession(session: UserSession) {
-  return Buffer.from(JSON.stringify(session), "utf-8").toString("base64");
+  const payload = Buffer.from(JSON.stringify(session), "utf-8").toString("base64");
+  return `${payload}.${signPayload(payload)}`;
 }
 
 function parseSession(value: string | undefined): UserSession | null {
   if (!value) return null;
   try {
-    const decoded = Buffer.from(value, "base64").toString("utf-8");
+    const [payload, signature] = value.split(".");
+    if (!payload || !signature) return null;
+
+    const expectedSignature = signPayload(payload);
+    if (!timingSafeEqual(Buffer.from(signature, "hex"), Buffer.from(expectedSignature, "hex"))) {
+      return null;
+    }
+
+    const decoded = Buffer.from(payload, "base64").toString("utf-8");
     const session = JSON.parse(decoded) as UserSession;
     if (!session?.userId || !session?.role || !session?.organizationSlug) {
       return null;
@@ -32,40 +50,47 @@ function parseSession(value: string | undefined): UserSession | null {
   }
 }
 
-export function getActiveSession(): UserSession | null {
-  const rawSession = cookies().get(sessionCookieName)?.value;
+export async function authenticateUser(email: string, password: string) {
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: { organization: true },
+  });
+
+  if (!user || !user.passwordHash || !user.organization) return null;
+  if (!verifyPassword(password, user.passwordHash)) return null;
+
+  return {
+    userId: user.id,
+    name: user.name ?? user.email,
+    email: user.email,
+    role: user.role,
+    organization: user.organization.name,
+    organizationSlug: user.organization.slug,
+    organizationId: user.organizationId,
+  };
+}
+
+export async function getActiveSession(): Promise<UserSession | null> {
+  const cookiesStore = await cookies();
+  const rawSession = cookiesStore.get(sessionCookieName)?.value;
   return parseSession(rawSession);
 }
 
-export function requireSession(): UserSession {
-  const session = getActiveSession();
+export async function requireSession(): Promise<UserSession> {
+  const session = await getActiveSession();
   if (!session) redirect("/sign-in");
   return session;
 }
 
-export function createMockSession(role: UserRole): UserSession {
-  return {
-    userId: `mock-${role.toLowerCase()}-${Date.now()}`,
-    name:
-      role === "ADMIN"
-        ? "Avery Lawson"
-        : role === "RECRUITER"
-        ? "Jordan Lee"
-        : "Sam Rivera",
-    email:
-      role === "ADMIN"
-        ? "avery@talentsync.com"
-        : role === "RECRUITER"
-        ? "jordan@talentsync.com"
-        : "sam@talentsync.com",
-    role,
-    organization: "TalentSync Solutions",
-    organizationSlug: "talentsync-solutions",
-  };
+export async function requireAdmin(): Promise<UserSession> {
+  const session = await requireSession();
+  if (session.role !== "ADMIN") redirect("/dashboard");
+  return session;
 }
 
-export function setSessionCookie(session: UserSession) {
-  cookies().set({
+export async function setSessionCookie(session: UserSession) {
+  const cookiesStore = await cookies();
+  cookiesStore.set({
     name: sessionCookieName,
     value: serializeSession(session),
     path: "/",
@@ -74,6 +99,7 @@ export function setSessionCookie(session: UserSession) {
   });
 }
 
-export function clearSessionCookie() {
-  cookies().delete(sessionCookieName, { path: "/" });
+export async function clearSessionCookie() {
+  const cookiesStore = await cookies();
+  cookiesStore.delete({ name: sessionCookieName, path: "/" });
 }
